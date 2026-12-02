@@ -232,7 +232,7 @@ const TAGS = {
   APPF:["APPFEXTFRNT500086","APPFINTFRNT500086","APPFEXTEAST500086"],
   MRD:["MRDEXTGRBG000567","MRDEXTRAMP1000567"],
   TST:["TSTEXTGARA000471"],
-  WVR:["side1","side2","Front","WVREXTFRNT000077","WVREXTSIDE1000077","WVREXTSIDE2000077","WVREXTBACK1000077","WVRINTFRNT1000077","WVRINTFRNT2000077","WVRINTBACK1000077"],
+  WVR:["side1","side2","Front","WVREXTFRNT000077","WVREXRFRNT1000077","WVREXTSIDE1000077","WVREXTSIDE2000077","WVREXTBACK1000077","WVRINTFRNT1000077","WVRINTFRNT2000077","WVRINTBACK1000077"],
   MYF:["MYFEXTFRNT1000376","MYFINTFRNT1000376"],
   CNA:["CNAEXTFRNT1000324","CNAEXTBACK1000324","CNAEXTPRK1000324"],
   CNB:["CNBEXTBACK1000325"],
@@ -300,7 +300,11 @@ function siteOfAny(tag){
   const p = prefixOf(tag);
   if(p==="GLM" && tag.endsWith("000463")) return "ELT";
   if(p==="GLM") return tag.includes("LBBYB") ? "GLMB" : "GLMA";
-  return p && SITES[p] ? p : null;
+  if(p && SITES[p]) return p;
+  // Fallback: tags without EXT/INT (e.g. WVREXRFRNT1000077) -> match the building prefix at the start of the tag
+  const u = tag.toUpperCase();
+  const k = Object.keys(SITES).sort((a,b)=>b.length-a.length).find(k => u.startsWith(k));
+  return k || null;
 }
 function tagString(){ return parseTags($("cam").value).join("/"); }
 
