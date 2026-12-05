@@ -6,10 +6,10 @@
 <title>Avenue Living – CCTV Log Tool</title>
 <script>try{var t=localStorage.getItem("avl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
-  :root{color-scheme:dark;--bg:#000;--card:#0a0a0a;--text:#fff;--muted:rgba(255,255,255,.6);--accent:#fff;--accent-soft:rgba(255,255,255,.12);--border:rgba(255,255,255,.22);--ok:#e5e5e5;--grad:#fff;--on-grad:#000;--glow:rgba(255,255,255,.12);--glow2:rgba(255,255,255,.18);
+  :root{color-scheme:dark;--bg:#000;--card:#0a0a0a;--text:#fff;--muted:rgba(255,255,255,.6);--accent:#fff;--accent-soft:rgba(255,255,255,.12);--border:rgba(255,255,255,.22);--ok:#e5e5e5;--bad:#fff;--grad:#fff;--on-grad:#000;--glow:rgba(255,255,255,.12);--glow2:rgba(255,255,255,.18);
     --accent2:#fff;--ring:rgba(255,255,255,.25);--field:#000;--ph:rgba(255,255,255,.4);--soft:rgba(255,255,255,.06);--soft-hover:rgba(255,255,255,.14);--out-bg:#000;--out-border:rgba(255,255,255,.35);--hist-border:rgba(255,255,255,.14);--shadow:none;
     --page:#000}
-  :root[data-theme="light"]{color-scheme:light;--grad:linear-gradient(135deg,#3b82f6,#8b5cf6);--on-grad:#fff;--glow:rgba(99,102,241,.4);--glow2:rgba(99,102,241,.5);--bg:#f1f5f9;--card:rgba(255,255,255,.78);--text:#0f172a;--muted:rgba(15,23,42,.62);--accent:#2563eb;--accent-soft:rgba(37,99,235,.12);--border:rgba(15,23,42,.16);--ok:#15803d;
+  :root[data-theme="light"]{color-scheme:light;--grad:linear-gradient(135deg,#3b82f6,#8b5cf6);--on-grad:#fff;--glow:rgba(99,102,241,.4);--glow2:rgba(99,102,241,.5);--bg:#f1f5f9;--card:rgba(255,255,255,.78);--text:#0f172a;--muted:rgba(15,23,42,.62);--accent:#2563eb;--accent-soft:rgba(37,99,235,.12);--border:rgba(15,23,42,.16);--ok:#15803d;--bad:#b91c1c;
     --accent2:#2563eb;--ring:rgba(37,99,235,.25);--field:rgba(255,255,255,.9);--ph:rgba(15,23,42,.4);--soft:rgba(15,23,42,.05);--soft-hover:rgba(15,23,42,.10);--out-bg:rgba(255,255,255,.7);--out-border:rgba(15,23,42,.28);--hist-border:rgba(15,23,42,.12);--shadow:0 10px 30px rgba(15,23,42,.10);
     --page:radial-gradient(1200px 600px at 15% 0%,rgba(59,130,246,.22) 0%,transparent 55%),radial-gradient(900px 500px at 95% 100%,rgba(139,92,246,.18) 0%,transparent 55%),linear-gradient(135deg,#f8fafc,#e2e8f0)}
   *{box-sizing:border-box}
@@ -99,6 +99,30 @@
   .prop{color:var(--accent2)}
   label.lbl{color:var(--muted)}
 
+  /* Log line to Google Sheet (inline section) */
+  #sheetCard h2{font-size:16px;margin:0 0 4px}
+  #sheetCard .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  #sheetCard label.sl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  #sheetCard textarea,#sheetCard input,#sheetCard select{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--field);border:1px solid var(--border);border-radius:12px;padding:10px;outline:none;transition:border .2s,box-shadow .2s}
+  #sheetCard textarea{min-height:60px;height:60px;resize:vertical}
+  #sheetCard textarea:focus,#sheetCard input:focus,#sheetCard select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--ring)}
+  #sheetCard .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){#sheetCard .grid{grid-template-columns:1fr}}
+  #sheetCard .bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  #sheetCard .note{font-size:12px;color:var(--muted);margin-top:6px}
+  #sheetCard .wrapx{overflow-x:auto;margin-top:12px}
+  #sheetCard table{width:100%;border-collapse:collapse;font-size:13px}
+  #sheetCard th,#sheetCard td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  #sheetCard th{color:var(--muted);font-weight:600}
+  #sheetCard .ok{color:var(--ok);font-weight:600}
+  #sheetCard .bad{color:var(--bad);text-decoration:underline wavy}
+  #sheetCard #status.bad{text-decoration:none}
+  #sheetCard details{margin-top:12px}
+  #sheetCard details summary{cursor:pointer;font-weight:600;font-size:14px}
+  #sheetCard input[type=time]{width:auto}
+  #sheetCard .chk input{width:auto}
+  #sheetCard .toast{height:auto}
+
   /* Request popup */
   #reqModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}
   #reqModal.open{display:flex}
@@ -108,13 +132,6 @@
   #reqModal textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px var(--ring)}
   #reqModal textarea::placeholder{color:var(--ph)}
 
-  /* Log sheet overlay (theme-aware) */
-  #logSheetOv{position:fixed;inset:0;z-index:99999;background:var(--bg);display:none;flex-direction:column}
-  #logSheetBar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--border)}
-  #logSheetBar span{color:var(--muted);font:13px Arial,sans-serif}
-  #logSheetFrame{flex:1;border:0;width:100%;background:var(--bg)}
-  #logSheetBack{position:relative;box-sizing:border-box;font:600 14px/1 Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:96px;height:38px;padding:0 20px;margin:0;border-radius:8px;border:1px solid var(--border);background:var(--soft);color:var(--text);cursor:pointer;transition:all .15s}
-  #logSheetBack:hover,#logSheetBack:focus-visible{background:var(--soft-hover);border-color:var(--accent2);outline:none}
   /* Animated background (theme-aware) */
   #bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
   .wrap{position:relative;z-index:1}
@@ -151,21 +168,53 @@
     <div class="evs" id="evs"></div>
   </div>
 
-  <div class="card">
+  <!-- Merged card: time + log line(s) + buttons + preview table + settings -->
+  <div class="card" id="sheetCard">
     <div class="row" style="margin-bottom:10px">
       <div style="flex:0 0 auto"><label class="lbl" for="time">Time (blank = current time)</label><input type="time" id="time"></div>
       <button class="sec" id="now" style="flex:0 0 auto">Now</button>
       <label class="chk"><input type="checkbox" id="autoCopy" checked> Auto-copy on select</label>
-      <button class="sec" id="nextBtn" type="button" style="flex:0 0 auto;margin-left:auto">Log Now</button>
     </div>
-    <label class="lbl">Log line</label>
-    <div class="out" id="out"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="act" id="copy">Copy</button>
-      <button class="sec" id="clear">Clear</button>
+
+    <label class="sl" for="lines">Log line(s)</label>
+    <textarea id="lines" placeholder="WREXTBACK2000077-Waver Tree Apartments-26 Maxwell Crescent, Saskatoon, SK-Resident exited the building @ 8:28pm"></textarea>
+
+    <div class="bar">
+      <button id="open" class="act" type="button">Open Form</button>
+      <button class="sec" id="copy" type="button">Copy</button>
+      <button class="sec" id="clear" type="button">Clear</button>
       <button class="sec" id="gamesBtn" type="button">Mini G</button>
-      <div class="toast" id="toast"></div>
+      <span class="toast" id="toast"></span>
+      <span id="status"></span>
     </div>
+
+    <div class="wrapx">
+      <table id="prev"><thead><tr><th>#</th><th>Camera Tag</th><th>Building Name</th><th>Building Address</th><th>Activity type</th><th>Notes</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <details id="cfg">
+      <summary>Settings (set once, saved in this browser)</summary>
+      <div style="height:10px"></div>
+      <label class="sl" for="formurl">Form link</label>
+      <input id="formurl" value="https://docs.google.com/forms/d/e/1FAIpQLScYoonvPgt49zSwoBdZDQddyvN8h-slPCFlwowLcvyFnksFwQ/viewform">
+      <div style="height:10px"></div>
+      <div class="grid">
+        <div><label class="sl">CRO Name (fixed)</label><select id="d-cro"></select></div>
+        <div><label class="sl">Emp ID (fixed)</label><select id="d-emp"></select></div>
+        <div><label class="sl">Staff Assigned (fixed)</label><input id="d-staff" value="90A"></div>
+        <div><label class="sl">Doc (fixed)</label><select id="d-doc"></select></div>
+        <div><label class="sl">Codes (fixed)</label><input id="d-codes" value="Code 1"></div>
+        <div><label class="sl">Default Activity type</label><select id="d-act"></select></div>
+      </div>
+      <div style="display:none">
+        <label class="sl" for="pplink">Paste your pre-filled link here to fill the IDs automatically</label>
+        <div class="bar" style="margin-top:0"><input id="pplink" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&amp;entry.123=..."><button id="grab" class="sec" type="button">Read IDs</button></div>
+        <div class="note" id="grabmsg">In the form: three-dot menu, Get pre-filled link, fill all 10 fields, Get link. The IDs are read in form order.</div>
+        <div style="height:10px"></div>
+        <label class="sl">Entry IDs (or type them by hand, like entry.1234567)</label>
+        <div class="grid" id="ids"></div>
+      </div>
+    </details>
   </div>
 
   <div class="card" id="marioCard" hidden>
@@ -369,10 +418,18 @@ function line(){
   const body = ev.replace(/ @$/,"");
   return (head ? head + "-" : "") + body + " @" + fmtTime($("time").value);
 }
+/* The generated log line goes straight into the single "Log line(s)" box.
+   It only replaces the box when the box is empty or still holds the last generated line,
+   so lines you typed or pasted yourself are never overwritten. */
+let lastGen = "";
 function update(fromClick){
   renderProp();
   const s = line();
-  $("out").textContent = s;
+  const ta = $("lines");
+  if(ta && (ta.value === "" || ta.value === lastGen) && ta.value !== s){
+    ta.value = s; lastGen = s;
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+  }
   if(fromClick && s && $("autoCopy").checked && ev && (tagString()||siteFilter)) doCopy();
 }
 async function copyText(s){
@@ -383,24 +440,20 @@ async function copyText(s){
   }
   $("toast").textContent = "Copied ✓"; setTimeout(()=>$("toast").textContent="",1500);
 }
-/* Auto-paste: the last copied line is also placed in the "Log line(s)" box of the Log line to Google Sheet page (replaces the previous line) */
+/* The last copied line is also placed in the "Log line(s)" box (replaces the previous line) */
 let lastSheetLine = "";
 function pushToSheet(){
-  const f = document.getElementById("logSheetFrame");
-  if(!f || !lastSheetLine) return;
-  try{
-    const d = f.contentDocument;
-    const ta = d && d.getElementById("lines");
-    if(!ta) return;
-    ta.value = lastSheetLine;
-    ta.dispatchEvent(new Event("input", {bubbles:true})); // refreshes the preview table
-  }catch(e){}
+  const ta = $("lines");
+  if(!ta || !lastSheetLine) return;
+  ta.value = lastSheetLine;
+  ta.dispatchEvent(new Event("input", {bubbles:true})); // refreshes the preview table
 }
 async function doCopy(){
   const s = line(); if(!s) return;
   await copyText(s);
   history.unshift(s); history = [...new Set(history)].slice(0,10); renderHist();
   lastSheetLine = s;
+  lastGen = s;
   pushToSheet();
 }
 function renderHist(){
@@ -421,37 +474,182 @@ function syncPasted(){
 $("cam").addEventListener("input", ()=>{ syncPasted(); update(false); });
 $("cam").addEventListener("paste", ()=>setTimeout(()=>{ syncPasted(); update(true); },0));
 $("time").addEventListener("input", ()=>update(false));
-/* Next button: opens the "Log line to Google Sheet" page (built in, so no separate file needed) */
-const LOG_SHEET_HTML = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Log line to Google Sheet<\/title>\n<style>\n:root{--bg:#000;--card:#0b0b0b;--text:#fff;--muted:#a6a6a6;--line:#3a3a3a;--accent:#fff;--on:#000;--ok:#fff;--bad:#fff;color-scheme:dark}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--text);font-family:Arial,system-ui,sans-serif;font-size:14px}\nmain{max-width:760px;margin:0 auto;padding:20px 14px 48px}\nh1{font-size:20px;margin:0 0 4px}\n.sub{color:var(--muted);margin:0 0 16px}\n.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}\nlabel{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}\ntextarea,input,select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}\ntextarea{min-height:90px}\nbutton{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 14px;background:var(--accent);color:var(--on);cursor:pointer}\nbutton.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);font-weight:500}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n@media (max-width:560px){.grid{grid-template-columns:1fr}}\ntable{width:100%;border-collapse:collapse;font-size:13px}\nth,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}\nth{color:var(--muted);font-weight:600}\n.wrap{overflow-x:auto}\n.ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);text-decoration:underline wavy}\n#status.bad{text-decoration:none}\n.note{font-size:12px;color:var(--muted);margin-top:6px}\ndetails summary{cursor:pointer;font-weight:600}\n.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}\n#bgfx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}\nmain{position:relative;z-index:1}\n:root{--card:rgba(11,11,11,.72)}\n.card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}\n:root[data-theme=\"light\"]{color-scheme:light;--bg:#f1f5f9;--card:rgba(255,255,255,.78);--text:#0f172a;--muted:rgba(15,23,42,.62);--line:rgba(15,23,42,.18);--accent:#2563eb;--on:#fff;--ok:#15803d;--bad:#b91c1c}\n:root[data-theme=\"light\"] body{background:radial-gradient(1200px 600px at 15% 0%,rgba(59,130,246,.22) 0%,transparent 55%),radial-gradient(900px 500px at 95% 100%,rgba(139,92,246,.18) 0%,transparent 55%),linear-gradient(135deg,#f8fafc,#e2e8f0);background-attachment:fixed}\n:root[data-theme=\"light\"] button:not(.ghost){background:linear-gradient(135deg,#3b82f6,#8b5cf6)}\n:root[data-theme=\"light\"] .card{box-shadow:0 10px 30px rgba(15,23,42,.10)}\n<\/style>\n<\/head>\n<body>\n<canvas id=\"bgfx\" aria-hidden=\"true\"><\/canvas>\n<main>\n<h1>Log line to Google Sheet<\/h1>\n<p class=\"sub\">Paste a log line, check the preview, then open your Google Form with every field already filled. Press Submit in the form.<\/p>\n\n<div class=\"card\">\n  <label for=\"lines\">Log line(s)<\/label>\n  <textarea id=\"lines\" placeholder=\"WREXTBACK2000077-Waver Tree Apartments-26 Maxwell Crescent, Saskatoon, SK-Resident exited the building @ 8:28pm\"><\/textarea>\n  <div class=\"bar\">\n    <button id=\"open\" type=\"button\">Open Google Form<\/button>\n    <span id=\"status\"><\/span>\n  <\/div>\n  <div class=\"note\">The form opens in a new tab. If you pasted several lines, each click opens the next one.<\/div>\n<\/div>\n\n<div class=\"card wrap\">\n  <table id=\"prev\"><thead><tr><th>#<\/th><th>Camera Tag<\/th><th>Building Name<\/th><th>Building Address<\/th><th>Activity type<\/th><th>Notes<\/th><\/tr><\/thead><tbody><\/tbody><\/table>\n<\/div>\n\n<div class=\"card\">\n<details id=\"cfg\">\n<summary>Settings (set once, saved in this browser)<\/summary>\n<div style=\"height:10px\"><\/div>\n<label for=\"formurl\">Form link<\/label>\n<input id=\"formurl\" value=\"https://docs.google.com/forms/d/e/1FAIpQLScYoonvPgt49zSwoBdZDQddyvN8h-slPCFlwowLcvyFnksFwQ/viewform\">\n<div style=\"height:10px\"><\/div>\n<div class=\"grid\">\n  <div><label>CRO Name (fixed)<\/label><select id=\"d-cro\"><\/select><\/div>\n  <div><label>Emp ID (fixed)<\/label><select id=\"d-emp\"><\/select><\/div>\n  <div><label>Staff Assigned (fixed)<\/label><input id=\"d-staff\" value=\"90A\"><\/div>\n  <div><label>Doc (fixed)<\/label><select id=\"d-doc\"><\/select><\/div>\n  <div><label>Codes (fixed)<\/label><input id=\"d-codes\" value=\"Code 1\"><\/div>\n  <div><label>Default Activity type<\/label><select id=\"d-act\"><\/select><\/div>\n<\/div>\n<div style=\"height:10px\"><\/div>\n<div style=\"display:none\">\n<label for=\"pplink\">Paste your pre-filled link here to fill the IDs automatically<\/label>\n<div class=\"bar\" style=\"margin-top:0\"><input id=\"pplink\" placeholder=\"https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.123=...\"><button id=\"grab\" class=\"ghost\" type=\"button\">Read IDs<\/button><\/div>\n<div class=\"note\" id=\"grabmsg\">In the form: three-dot menu, Get pre-filled link, fill all 10 fields, Get link. The IDs are read in form order.<\/div>\n<div style=\"height:10px\"><\/div>\n<label>Entry IDs (or type them by hand, like entry.1234567)<\/label>\n<div class=\"grid\" id=\"ids\"><\/div>\n<\/div>\n<\/details>\n<\/div>\n<\/main>\n\n<script>\nconst BUILDINGS = [\"Applewood Village Building A\",\"Applewood Village Building B\",\"Applewood Village Building F\",\"Canada West Courts A\",\"Canada West Courts B\",\"Canada West Courts C\",\"Reid Park Estates - North Building\",\"Reid Park Estates - East Building\",\"Reid Park Estates - West Building\",\"Angela Dawn\",\"Ashford Manor\",\"Lady Smith\",\"West Ridge\",\"Mayfair Manor\",\"Meredith Road Apartment\",\"The Stanley (Granville House)\",\"Glenmore Gardens - Tower A (2127)\",\"Glenmore Gardens - Tower B (2105)\",\"Glenmore Gardens - Elata Tower E\",\"Waver Tree Apartments\"];\nconst ADDRESSES = [\"3805 Marlborough Dr NE, Calgary, AB T2A 5M1\",\"7315 Yellowhead Trail, Edmonton, AB\",\"121 Clancy Drive, Saskatoon, SK, S7M 5J9\",\"422 Fairmont Drive, Saskatoon, SK S7M 4P1\",\"311 Pendygrasse road, Saskatoon, SK S7M 5J7\",\"125 Ave O South, Saskatoon, SK\",\"510 Avenue X South, Saskatoon, SK\",\"202 Ave V South, Saskatoon, SK\",\"208 Ave V South, Saskatoon, SK\",\"407 5 Ave SE , AB T1A 8C2\",\"650 Meredith Road NE Calgary AB\",\"510 21 Ave SW Calgary AB\",\"2105 90 Ave SW Calgary AB\",\"\\u20602160 Paliswood Rd SW, Calgary, AB\",\"26 Maxwell Crescent, Saskatoon, SK\"];\nconst CRO = [\"Dinesh Tak\",\"Harshitha Raj D\",\"Keerthana Sampath\",\"Aman Muskan\",\"Maria Rosaline\",\"Shalini Mahalingam M\",\"Jeshwanth R\",\"Venkata Gurappa\",\"Rabica\",\"Aaron Eby\",\"Pranav P\",\"Mohammed Irfan Lateef\",\"Chitra\",\"Bilal\",\"Ajith\",\"Surya\",\"Melvin Richard\",\"Kishan Gowda\",\"Kiran\",\"Alfred Benny\",\"Thelmiz Muhammed Ali\",\"Priya\",\"Divya\",\"Joel\"];\nconst EMP = [\"8677\",\"8647\",\"12541\",\"11497\",\"12542\",\"12539\",\"13673\",\"13175\",\"13569\",\"13436\",\"13746\",\"13754\",\"13755\",\"13773\",\"13672\",\"13272\",\"14011\",\"14013\",\"14179\",\"14181\",\"14186\",\"14187\",\"8044\",\"13616\",\"13335\"];\nconst DOC = [\"Activity Logs\",\"Camera Offline\",\"Camera Back Online\",\"Ring Application Crashes\"];\nconst ACT = [\"Resident Movement\",\"New Movement off site\",\"Visitor/Staff on Site\"];\nconst FIELDS = [[\"cro\",\"CRO Name\"],[\"staff\",\"Staff Assigned\"],[\"emp\",\"Emp ID\"],[\"doc\",\"Doc\"],[\"codes\",\"Codes\"],[\"act\",\"Activity type\"],[\"bname\",\"Building Name\"],[\"baddr\",\"Building Address\"],[\"tag\",\"Camera Tag\"],[\"notes\",\"Notes\"]];\nconst $ = id => document.getElementById(id);\nconst fill = (el, arr) => arr.forEach(v => el.add(new Option(v, v)));\nfill($(\"d-cro\"), CRO); fill($(\"d-emp\"), EMP); fill($(\"d-doc\"), DOC); fill($(\"d-act\"), ACT);\nFIELDS.forEach(([k, name]) => {\n  const d = document.createElement(\"div\");\n  d.innerHTML = '<label>' + name + '<\/label><input id=\"id-' + k + '\" placeholder=\"entry.0000000\">';\n  $(\"ids\").appendChild(d);\n});\n\nfunction norm(s){ return s.toLowerCase().replace(/\\u2060/g,\"\").replace(/\\s+/g,\" \").trim(); }\nfunction match(list, v){ const n = norm(v); return list.find(x => norm(x) === n) || \"\"; }\n\nconst BMAP = [\n  [\"Applewood Village Building A\",\"3805 Marlborough Dr NE, Calgary, AB T2A 5M1\"],\n  [\"Applewood Village Building B\",\"3805 Marlborough Dr NE, Calgary, AB T2A 5M1\"],\n  [\"Applewood Village Building F\",\"3805 Marlborough Dr NE, Calgary, AB T2A 5M1\"],\n  [\"Canada West Courts A\",\"7315 Yellowhead Trail, Edmonton, AB\"],\n  [\"Canada West Courts B\",\"7315 Yellowhead Trail, Edmonton, AB\"],\n  [\"Canada West Courts C\",\"7315 Yellowhead Trail, Edmonton, AB\"],\n  [\"Reid Park Estates - North Building\",\"121 Clancy Drive, Saskatoon, SK, S7M 5J9\"],\n  [\"Reid Park Estates - East Building\",\"422 Fairmont Drive, Saskatoon, SK S7M 4P1\"],\n  [\"Reid Park Estates - West Building\",\"311 Pendygrasse road, Saskatoon, SK S7M 5J7\"],\n  [\"Glenmore Gardens - Tower A (2127)\",\"2105 90 Ave SW Calgary AB\"],\n  [\"Glenmore Gardens - Tower B (2105)\",\"2105 90 Ave SW Calgary AB\"],\n  [\"Glenmore Gardens - Elata Tower E\",\"\\u20602160 Paliswood Rd SW, Calgary, AB\"],\n  [\"Angela Dawn\",\"125 Ave O South, Saskatoon, SK\"],\n  [\"Ashford Manor\",\"510 Avenue X South, Saskatoon, SK\"],\n  [\"Lady Smith\",\"202 Ave V South, Saskatoon, SK\"],\n  [\"West Ridge\",\"208 Ave V South, Saskatoon, SK\"],\n  [\"The Stanley (Granville House)\",\"510 21 Ave SW Calgary AB\"],\n  [\"Mayfair Manor\",\"407 5 Ave SE , AB T1A 8C2\"],\n  [\"Meredith Road Apartment\",\"650 Meredith Road NE Calgary AB\",[\"Meredith Road Apartments\"]],\n  [\"Waver Tree Apartments\",\"26 Maxwell Crescent, Saskatoon, SK\"]\n];\nfunction rx(s){ return new RegExp(s.replace(/\\u2060/g,\"\").trim().replace(/[.*+?^${}()|[\\]\\\\]/g,\"\\\\$&\").replace(/\\s+/g,\"\\\\s+\"),\"i\"); }\nfunction activity(notes){\n  const ev = notes.split(\"@\")[0].trim().toLowerCase();\n  let act = $(\"d-act\").value;\n  if (ev.startsWith(\"resident\")) act = \"Resident Movement\";\n  else if (ev.startsWith(\"visitor\") || ev.startsWith(\"staff\")) act = \"Visitor/Staff on Site\";\n  else if (/off ?site|drove|drive|passed|walked|cycl|outside|parking|halts|delivery|unknown|\\bperson\\b|\\bpeople\\b|\\bcar\\b|vehicle|truck/.test(ev)) act = \"New Movement off site\";\n  return act;\n}\nfunction parseLine(line){\n  let best = null;\n  BMAP.forEach(([name, addr, alts]) => {\n    [name].concat(alts || []).forEach(n => {\n      const m = line.match(rx(n));\n      if (m && (!best || m[0].length > best.m[0].length)) best = { name, addr, m };\n    });\n  });\n  if (best) {\n    const tag = line.slice(0, best.m.index).replace(/[\\s-]+$/, \"\").trim();\n    let rest = line.slice(best.m.index + best.m[0].length).replace(/^[\\s-]+/, \"\");\n    const am = rest.match(rx(best.addr));\n    if (am && am.index === 0) rest = rest.slice(am[0].length);\n    else { const i = rest.indexOf(\"-\"); if (i > 0 && /\\d/.test(rest.slice(0, i))) rest = rest.slice(i); }\n    const notes = rest.replace(/^[\\s-]+/, \"\").trim();\n    return { tag, site: best.name, addr: best.addr, notes, act: activity(notes), bname: best.name, baddr: best.addr };\n  }\n  const cm = line.match(/^\\s*(side\\s?1|side\\s?2|front)\\b[\\s-]*/i);\n  if (cm) {\n    const addr = \"26 Maxwell Crescent, Saskatoon, SK\", name = \"Waver Tree Apartments\";\n    let rest = line.slice(cm[0].length);\n    const am = rest.match(rx(name));\n    if (am && am.index === 0) rest = rest.slice(am[0].length).replace(/^[\\s-]+/, \"\");\n    const am2 = rest.match(rx(addr));\n    if (am2 && am2.index === 0) rest = rest.slice(am2[0].length);\n    const notes = rest.replace(/^[\\s-]+/, \"\").trim();\n    return { tag: cm[1], site: name, addr, notes, act: activity(notes), bname: name, baddr: addr };\n  }\n  return parseOld(line);\n}\nfunction parseOld(line){\n  const parts = line.split(\"-\").map(s => s.trim());\n  if (parts.length < 4) return null;\n  const tag = parts[0], site = parts[1], addr = parts[2];\n  const notes = parts.slice(3).join(\"-\");\n  const ev = notes.split(\"@\")[0].trim().toLowerCase();\n  let act = $(\"d-act\").value;\n  if (ev.startsWith(\"resident\")) act = \"Resident Movement\";\n  else if (ev.startsWith(\"visitor\") || ev.startsWith(\"staff\")) act = \"Visitor/Staff on Site\";\n  else if (ev.includes(\"off site\")) act = \"New Movement off site\";\n  return { tag, site, addr, notes, act, bname: match(BUILDINGS, site), baddr: match(ADDRESSES, addr) };\n}\nfunction logLines(){\n  return $(\"lines\").value.split(\"\\n\").map(s => s.trim()).filter(Boolean)\n    .filter(s => !(/@/.test(s) === false && (/\\u2022/.test(s) || /\\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\b.*\\d{1,2}:\\d{2}\\s*[AP]M/i.test(s))));\n}\nfunction records(){\n  return logLines().map(parseLine);\n}\n\nfunction render(){\n  const tb = document.querySelector(\"#prev tbody\");\n  tb.innerHTML = \"\";\n  records().forEach((r, i) => {\n    const tr = document.createElement(\"tr\");\n    if (!r) { tr.innerHTML = '<td>' + (i+1) + '<\/td><td colspan=\"5\" class=\"bad\">Could not read this line<\/td>'; tb.appendChild(tr); return; }\n    const cell = (shown, ok) => '<td class=\"' + (ok ? \"ok\" : \"bad\") + '\">' + (shown || \"not in form list\") + '<\/td>';\n    tr.innerHTML = '<td>' + (i+1) + '<\/td><td>' + esc(r.tag) + '<\/td>' + cell(esc(r.bname), r.bname) + cell(esc(r.baddr), r.baddr) + '<td>' + esc(r.act) + '<\/td><td>' + esc(r.notes) + '<\/td>';\n    tb.appendChild(tr);\n  });\n}\nfunction esc(s){ return String(s).replace(/[&<>]/g, c => ({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\"}[c])); }\n\nfunction formBase(){\n  const m = $(\"formurl\").value.match(/\\/d\\/e\\/([^\\/]+)/);\n  return m ? \"https://docs.google.com/forms/d/e/\" + m[1] : \"\";\n}\nfunction valuesFor(r){\n  return { cro: $(\"d-cro\").value, staff: $(\"d-staff\").value.trim(), emp: $(\"d-emp\").value, doc: $(\"d-doc\").value, codes: $(\"d-codes\").value.trim(),\n           act: r.act, bname: r.bname, baddr: r.baddr, tag: r.tag, notes: r.notes };\n}\nfunction check(r){\n  if (!formBase()) return \"Add the form link in Settings.\";\n  if (FIELDS.some(([k]) => !$(\"id-\" + k).value.trim())) { $(\"cfg\").open = true; return \"Fill all 10 entry IDs in Settings first.\"; }\n  if (!r.bname || !r.baddr) return \"Building name or address does not match the form list.\";\n  if (!r.tag || !r.notes) return \"Camera Tag or Notes is empty.\";\n  return \"\";\n}\n\n$(\"open\").addEventListener(\"click\", () => {\n  const r = records()[0], st = $(\"status\");\n  if (!r) { st.className = \"bad\"; st.textContent = \"Paste a line first.\"; return; }\n  const err = check(r);\n  if (err) { st.className = \"bad\"; st.textContent = err; return; }\n  const v = valuesFor(r), p = new URLSearchParams({ usp: \"pp_url\" });\n  FIELDS.forEach(([k]) => p.set($(\"id-\" + k).value.trim(), v[k]));\n  window.open(formBase() + \"/viewform?\" + p.toString(), \"_blank\");\n  const rest = logLines().slice(1);\n  $(\"lines\").value = rest.join(\"\\n\");\n  st.className = \"\"; st.textContent = \"\";\n  render();\n});\n\n$(\"grab\").addEventListener(\"click\", () => {\n  const msg = $(\"grabmsg\");\n  const ids = ($(\"pplink\").value.match(/entry\\.\\d+(?==)/g) || []).filter((v, i, a) => a.indexOf(v) === i);\n  if (ids.length !== FIELDS.length) { msg.className = \"note bad\"; msg.textContent = \"Found \" + ids.length + \" IDs, need 10. Fill all 10 fields in the pre-filled link and try again.\"; return; }\n  FIELDS.forEach(([k], i) => { $(\"id-\" + k).value = ids[i]; });\n  msg.className = \"note ok\"; msg.textContent = \"Done. 10 IDs filled in form order: CRO Name, Staff, Emp ID, Doc, Codes, Activity type, Building Name, Address, Camera Tag, Notes.\";\n  save(); render();\n});\n\nconst SAVE = [\"formurl\",\"d-cro\",\"d-emp\",\"d-staff\",\"d-doc\",\"d-codes\",\"d-act\"].concat(FIELDS.map(([k]) => \"id-\" + k));\nfunction save(){ try { const o = {}; SAVE.forEach(i => o[i] = $(i).value); localStorage.setItem(\"l2s\", JSON.stringify(o)); } catch(e){} }\nfunction load(){ try { const o = JSON.parse(localStorage.getItem(\"l2s\") || \"{}\"); SAVE.forEach(i => { if (o[i] !== undefined) $(i).value = o[i]; }); } catch(e){} }\nconst DEFAULT_IDS = {cro:\"entry.288538840\",staff:\"entry.758514764\",emp:\"entry.2049282872\",doc:\"entry.1214780893\",codes:\"entry.683122914\",act:\"entry.1213937880\",bname:\"entry.862358152\",baddr:\"entry.1950886056\",tag:\"entry.2092637792\",notes:\"entry.1203880716\"};\nFIELDS.forEach(([k]) => { $(\"id-\" + k).value = DEFAULT_IDS[k]; });\nload();\nFIELDS.forEach(([k]) => { if (!$(\"id-\" + k).value.trim()) $(\"id-\" + k).value = DEFAULT_IDS[k]; });\nSAVE.forEach(i => $(i).addEventListener(\"input\", () => { save(); render(); }));\n$(\"lines\").addEventListener(\"input\", () => { $(\"status\").textContent = \"\"; render(); });\nrender();\n<\/script>\n<script>\n(function(){\n  var c=document.getElementById(\"bgfx\"); if(!c) return;\n  var x=c.getContext(\"2d\"), root=document.documentElement;\n  var W=0,H=0,dpr=1,raf=0,light=false,last=0,D=[];\n  var FS=15, GAP=24, CH=\"01ABCDEF0123456789<>/#+\";\n  var reduce=window.matchMedia&&matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n  function theme(){light=root.getAttribute(\"data-theme\")===\"light\";}\n  function rc(){return CH.charAt(Math.floor(Math.random()*CH.length));}\n  function reset(d,first){\n    d.len=8+Math.floor(Math.random()*14);\n    d.sp=40+Math.random()*80;\n    d.y=first?Math.random()*(H+d.len*FS):-Math.random()*H*.6;\n    d.ch=[]; for(var i=0;i<d.len;i++) d.ch.push(rc());\n  }\n  function size(){\n    dpr=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight;\n    c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); x.setTransform(dpr,0,0,dpr,0,0);\n    D=[]; var n=Math.ceil(W/GAP);\n    for(var i=0;i<n;i++){ if(Math.random()<.7){var d={x:i*GAP+6}; reset(d,true); D.push(d);} }\n  }\n  function frame(t){\n    var dt=Math.min(.05,(t-last)/1000||0); last=t;\n    x.clearRect(0,0,W,H);\n    x.font=FS+\"px ui-monospace,Menlo,Consolas,monospace\"; x.textBaseline=\"top\";\n    for(var k=0;k<D.length;k++){\n      var d=D[k];\n      if(!reduce){ d.y+=d.sp*dt; if(Math.random()<.04) d.ch[Math.floor(Math.random()*d.len)]=rc(); }\n      if(d.y-d.len*FS>H){ reset(d,false); }\n      var col;\n      if(light){ var m=d.x/W; col=\"rgb(\"+Math.round(59+80*m)+\",\"+Math.round(130-38*m)+\",246)\"; } else col=\"#fff\";\n      x.fillStyle=col;\n      for(var i=0;i<d.len;i++){\n        var cy=d.y-i*FS; if(cy<-FS||cy>H) continue;\n        var a=Math.pow(1-i/d.len,1.6)*(light?.5:.38);\n        x.globalAlpha=i===0?(light?.75:.6):a;\n        x.fillText(d.ch[i],d.x,cy);\n      }\n    }\n    x.globalAlpha=1;\n    if(!reduce) raf=requestAnimationFrame(frame);\n  }\n  function start(){cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame);}\n  theme(); size(); start();\n  addEventListener(\"resize\",function(){size(); if(reduce) start();});\n  document.addEventListener(\"visibilitychange\",function(){ if(document.hidden) cancelAnimationFrame(raf); else start(); });\n  new MutationObserver(function(){theme(); if(reduce) start();}).observe(root,{attributes:true,attributeFilter:[\"data-theme\"]});\n})();\n<\/script>\n<\/body>\n<\/html>\n";
-
-/* Keep the log sheet page in sync with the current theme */
-function currentTheme(){ return document.documentElement.getAttribute("data-theme")==="light" ? "light" : "dark"; }
-function syncFrameTheme(){
-  var f = document.getElementById("logSheetFrame"); if(!f) return;
-  try{
-    var d = f.contentDocument;
-    if(d && d.documentElement) d.documentElement.setAttribute("data-theme", currentTheme());
-  }catch(e){}
-}
-$("nextBtn").onclick = () => {
-  let ov = document.getElementById("logSheetOv");
-  if (!ov) {
-    ov = document.createElement("div");
-    ov.id = "logSheetOv";
-    ov.innerHTML = '<div id="logSheetBar"><button type="button" id="logSheetBack">Back</button><span>Log line to Google Sheet</span></div><iframe id="logSheetFrame"></iframe>';
-    document.body.appendChild(ov);
-    const fr = document.getElementById("logSheetFrame");
-    fr.addEventListener("load", () => { syncFrameTheme(); pushToSheet(); });
-    fr.srcdoc = LOG_SHEET_HTML.replace('<html lang="en">', '<html lang="en" data-theme="' + currentTheme() + '">');
-    document.getElementById("logSheetBack").onclick = () => { ov.style.display = "none"; };
-  }
-  ov.style.display = "flex";
-  syncFrameTheme();
-};
 $("now").onclick = () => { const d=new Date(); $("time").value = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); update(false); };
 $("copy").onclick = doCopy;
-$("clear").onclick = () => { $("cam").value=""; $("time").value=""; timeFromPaste=false; timeFmt="12"; ev=""; renderEvs(); update(false); };
+$("clear").onclick = () => {
+  $("cam").value=""; $("time").value=""; timeFromPaste=false; timeFmt="12"; ev="";
+  const ta=$("lines"); ta.value=""; lastGen="";
+  ta.dispatchEvent(new Event("input",{bubbles:true}));
+  renderEvs(); update(false);
+};
 renderTabs(); renderEvs(); update(false);
+</script>
+<script>
+/* Log line to Google Sheet section (inline, below the log box) */
+(function(){
+  const BUILDINGS = ["Applewood Village Building A","Applewood Village Building B","Applewood Village Building F","Canada West Courts A","Canada West Courts B","Canada West Courts C","Reid Park Estates - North Building","Reid Park Estates - East Building","Reid Park Estates - West Building","Angela Dawn","Ashford Manor","Lady Smith","West Ridge","Mayfair Manor","Meredith Road Apartment","The Stanley (Granville House)","Glenmore Gardens - Tower A (2127)","Glenmore Gardens - Tower B (2105)","Glenmore Gardens - Elata Tower E","Waver Tree Apartments"];
+  const ADDRESSES = ["3805 Marlborough Dr NE, Calgary, AB T2A 5M1","7315 Yellowhead Trail, Edmonton, AB","121 Clancy Drive, Saskatoon, SK, S7M 5J9","422 Fairmont Drive, Saskatoon, SK S7M 4P1","311 Pendygrasse road, Saskatoon, SK S7M 5J7","125 Ave O South, Saskatoon, SK","510 Avenue X South, Saskatoon, SK","202 Ave V South, Saskatoon, SK","208 Ave V South, Saskatoon, SK","407 5 Ave SE , AB T1A 8C2","650 Meredith Road NE Calgary AB","510 21 Ave SW Calgary AB","2105 90 Ave SW Calgary AB","\u20602160 Paliswood Rd SW, Calgary, AB","26 Maxwell Crescent, Saskatoon, SK"];
+  const CRO = ["Dinesh Tak","Harshitha Raj D","Keerthana Sampath","Aman Muskan","Maria Rosaline","Shalini Mahalingam M","Jeshwanth R","Venkata Gurappa","Rabica","Aaron Eby","Pranav P","Mohammed Irfan Lateef","Chitra","Bilal","Ajith","Surya","Melvin Richard","Kishan Gowda","Kiran","Alfred Benny","Thelmiz Muhammed Ali","Priya","Divya","Joel"];
+  const EMP = ["8677","8647","12541","11497","12542","12539","13673","13175","13569","13436","13746","13754","13755","13773","13672","13272","14011","14013","14179","14181","14186","14187","8044","13616","13335"];
+  const DOC = ["Activity Logs","Camera Offline","Camera Back Online","Ring Application Crashes"];
+  const ACT = ["Resident Movement","New Movement off site","Visitor/Staff on Site"];
+  const FIELDS = [["cro","CRO Name"],["staff","Staff Assigned"],["emp","Emp ID"],["doc","Doc"],["codes","Codes"],["act","Activity type"],["bname","Building Name"],["baddr","Building Address"],["tag","Camera Tag"],["notes","Notes"]];
+  const $ = id => document.getElementById(id);
+  const fill = (el, arr) => arr.forEach(v => el.add(new Option(v, v)));
+  fill($("d-cro"), CRO); fill($("d-emp"), EMP); fill($("d-doc"), DOC); fill($("d-act"), ACT);
+  FIELDS.forEach(([k, name]) => {
+    const d = document.createElement("div");
+    d.innerHTML = '<label class="sl">' + name + '</label><input id="id-' + k + '" placeholder="entry.0000000">';
+    $("ids").appendChild(d);
+  });
+
+  function norm(s){ return s.toLowerCase().replace(/\u2060/g,"").replace(/\s+/g," ").trim(); }
+  function match(list, v){ const n = norm(v); return list.find(x => norm(x) === n) || ""; }
+
+  const BMAP = [
+    ["Applewood Village Building A","3805 Marlborough Dr NE, Calgary, AB T2A 5M1"],
+    ["Applewood Village Building B","3805 Marlborough Dr NE, Calgary, AB T2A 5M1"],
+    ["Applewood Village Building F","3805 Marlborough Dr NE, Calgary, AB T2A 5M1"],
+    ["Canada West Courts A","7315 Yellowhead Trail, Edmonton, AB"],
+    ["Canada West Courts B","7315 Yellowhead Trail, Edmonton, AB"],
+    ["Canada West Courts C","7315 Yellowhead Trail, Edmonton, AB"],
+    ["Reid Park Estates - North Building","121 Clancy Drive, Saskatoon, SK, S7M 5J9"],
+    ["Reid Park Estates - East Building","422 Fairmont Drive, Saskatoon, SK S7M 4P1"],
+    ["Reid Park Estates - West Building","311 Pendygrasse road, Saskatoon, SK S7M 5J7"],
+    ["Glenmore Gardens - Tower A (2127)","2105 90 Ave SW Calgary AB"],
+    ["Glenmore Gardens - Tower B (2105)","2105 90 Ave SW Calgary AB"],
+    ["Glenmore Gardens - Elata Tower E","\u20602160 Paliswood Rd SW, Calgary, AB"],
+    ["Angela Dawn","125 Ave O South, Saskatoon, SK"],
+    ["Ashford Manor","510 Avenue X South, Saskatoon, SK"],
+    ["Lady Smith","202 Ave V South, Saskatoon, SK"],
+    ["West Ridge","208 Ave V South, Saskatoon, SK"],
+    ["The Stanley (Granville House)","510 21 Ave SW Calgary AB"],
+    ["Mayfair Manor","407 5 Ave SE , AB T1A 8C2"],
+    ["Meredith Road Apartment","650 Meredith Road NE Calgary AB",["Meredith Road Apartments"]],
+    ["Waver Tree Apartments","26 Maxwell Crescent, Saskatoon, SK"]
+  ];
+  function rx(s){ return new RegExp(s.replace(/\u2060/g,"").trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+"),"i"); }
+  function activity(notes){
+    const ev = notes.split("@")[0].trim().toLowerCase();
+    let act = $("d-act").value;
+    if (ev.startsWith("resident")) act = "Resident Movement";
+    else if (ev.startsWith("visitor") || ev.startsWith("staff")) act = "Visitor/Staff on Site";
+    else if (/off ?site|drove|drive|passed|walked|cycl|outside|parking|halts|delivery|unknown|\bperson\b|\bpeople\b|\bcar\b|vehicle|truck/.test(ev)) act = "New Movement off site";
+    return act;
+  }
+  function parseLine(line){
+    let best = null;
+    BMAP.forEach(([name, addr, alts]) => {
+      [name].concat(alts || []).forEach(n => {
+        const m = line.match(rx(n));
+        if (m && (!best || m[0].length > best.m[0].length)) best = { name, addr, m };
+      });
+    });
+    if (best) {
+      const tag = line.slice(0, best.m.index).replace(/[\s-]+$/, "").trim();
+      let rest = line.slice(best.m.index + best.m[0].length).replace(/^[\s-]+/, "");
+      const am = rest.match(rx(best.addr));
+      if (am && am.index === 0) rest = rest.slice(am[0].length);
+      else { const i = rest.indexOf("-"); if (i > 0 && /\d/.test(rest.slice(0, i))) rest = rest.slice(i); }
+      const notes = rest.replace(/^[\s-]+/, "").trim();
+      return { tag, site: best.name, addr: best.addr, notes, act: activity(notes), bname: best.name, baddr: best.addr };
+    }
+    const cm = line.match(/^\s*(side\s?1|side\s?2|front)\b[\s-]*/i);
+    if (cm) {
+      const addr = "26 Maxwell Crescent, Saskatoon, SK", name = "Waver Tree Apartments";
+      let rest = line.slice(cm[0].length);
+      const am = rest.match(rx(name));
+      if (am && am.index === 0) rest = rest.slice(am[0].length).replace(/^[\s-]+/, "");
+      const am2 = rest.match(rx(addr));
+      if (am2 && am2.index === 0) rest = rest.slice(am2[0].length);
+      const notes = rest.replace(/^[\s-]+/, "").trim();
+      return { tag: cm[1], site: name, addr, notes, act: activity(notes), bname: name, baddr: addr };
+    }
+    return parseOld(line);
+  }
+  function parseOld(line){
+    const parts = line.split("-").map(s => s.trim());
+    if (parts.length < 4) return null;
+    const tag = parts[0], site = parts[1], addr = parts[2];
+    const notes = parts.slice(3).join("-");
+    const ev = notes.split("@")[0].trim().toLowerCase();
+    let act = $("d-act").value;
+    if (ev.startsWith("resident")) act = "Resident Movement";
+    else if (ev.startsWith("visitor") || ev.startsWith("staff")) act = "Visitor/Staff on Site";
+    else if (ev.includes("off site")) act = "New Movement off site";
+    return { tag, site, addr, notes, act, bname: match(BUILDINGS, site), baddr: match(ADDRESSES, addr) };
+  }
+  function logLines(){
+    return $("lines").value.split("\n").map(s => s.trim()).filter(Boolean)
+      .filter(s => !(/@/.test(s) === false && (/\u2022/.test(s) || /\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b.*\d{1,2}:\d{2}\s*[AP]M/i.test(s))));
+  }
+  function records(){
+    return logLines().map(parseLine);
+  }
+
+  function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+  function render(){
+    const tb = document.querySelector("#prev tbody");
+    tb.innerHTML = "";
+    records().forEach((r, i) => {
+      const tr = document.createElement("tr");
+      if (!r) { tr.innerHTML = '<td>' + (i+1) + '</td><td colspan="5" class="bad">Could not read this line</td>'; tb.appendChild(tr); return; }
+      const cell = (shown, ok) => '<td class="' + (ok ? "ok" : "bad") + '">' + (shown || "not in form list") + '</td>';
+      tr.innerHTML = '<td>' + (i+1) + '</td><td>' + esc(r.tag) + '</td>' + cell(esc(r.bname), r.bname) + cell(esc(r.baddr), r.baddr) + '<td>' + esc(r.act) + '</td><td>' + esc(r.notes) + '</td>';
+      tb.appendChild(tr);
+    });
+  }
+
+  function formBase(){
+    const m = $("formurl").value.match(/\/d\/e\/([^\/]+)/);
+    return m ? "https://docs.google.com/forms/d/e/" + m[1] : "";
+  }
+  function valuesFor(r){
+    return { cro: $("d-cro").value, staff: $("d-staff").value.trim(), emp: $("d-emp").value, doc: $("d-doc").value, codes: $("d-codes").value.trim(),
+             act: r.act, bname: r.bname, baddr: r.baddr, tag: r.tag, notes: r.notes };
+  }
+  function check(r){
+    if (!formBase()) return "Add the form link in Settings.";
+    if (FIELDS.some(([k]) => !$("id-" + k).value.trim())) { $("cfg").open = true; return "Fill all 10 entry IDs in Settings first."; }
+    if (!r.bname || !r.baddr) return "Building name or address does not match the form list.";
+    if (!r.tag || !r.notes) return "Camera Tag or Notes is empty.";
+    return "";
+  }
+
+  $("open").addEventListener("click", () => {
+    const r = records()[0], st = $("status");
+    if (!r) { st.className = "bad"; st.textContent = "Paste a line first."; return; }
+    const err = check(r);
+    if (err) { st.className = "bad"; st.textContent = err; return; }
+    const v = valuesFor(r), p = new URLSearchParams({ usp: "pp_url" });
+    FIELDS.forEach(([k]) => p.set($("id-" + k).value.trim(), v[k]));
+    window.open(formBase() + "/viewform?" + p.toString(), "_blank");
+    const rest = logLines().slice(1);
+    $("lines").value = rest.join("\n");
+    st.className = ""; st.textContent = "";
+    render();
+  });
+
+  $("grab").addEventListener("click", () => {
+    const msg = $("grabmsg");
+    const ids = ($("pplink").value.match(/entry\.\d+(?==)/g) || []).filter((v, i, a) => a.indexOf(v) === i);
+    if (ids.length !== FIELDS.length) { msg.className = "note bad"; msg.textContent = "Found " + ids.length + " IDs, need 10. Fill all 10 fields in the pre-filled link and try again."; return; }
+    FIELDS.forEach(([k], i) => { $("id-" + k).value = ids[i]; });
+    msg.className = "note ok"; msg.textContent = "Done. 10 IDs filled in form order: CRO Name, Staff, Emp ID, Doc, Codes, Activity type, Building Name, Address, Camera Tag, Notes.";
+    save(); render();
+  });
+
+  const SAVE = ["formurl","d-cro","d-emp","d-staff","d-doc","d-codes","d-act"].concat(FIELDS.map(([k]) => "id-" + k));
+  function save(){ try { const o = {}; SAVE.forEach(i => o[i] = $(i).value); localStorage.setItem("l2s", JSON.stringify(o)); } catch(e){} }
+  function load(){ try { const o = JSON.parse(localStorage.getItem("l2s") || "{}"); SAVE.forEach(i => { if (o[i] !== undefined) $(i).value = o[i]; }); } catch(e){} }
+  const DEFAULT_IDS = {cro:"entry.288538840",staff:"entry.758514764",emp:"entry.2049282872",doc:"entry.1214780893",codes:"entry.683122914",act:"entry.1213937880",bname:"entry.862358152",baddr:"entry.1950886056",tag:"entry.2092637792",notes:"entry.1203880716"};
+  FIELDS.forEach(([k]) => { $("id-" + k).value = DEFAULT_IDS[k]; });
+  load();
+  FIELDS.forEach(([k]) => { if (!$("id-" + k).value.trim()) $("id-" + k).value = DEFAULT_IDS[k]; });
+  SAVE.forEach(i => $(i).addEventListener("input", () => { save(); render(); }));
+  $("lines").addEventListener("input", () => { $("status").textContent = ""; render(); });
+  render();
+})();
 </script>
 <script>
 (function(){
@@ -463,7 +661,6 @@ renderTabs(); renderEvs(); update(false);
     root.setAttribute("data-theme",n);
     try{localStorage.setItem("avl-theme",n);}catch(e){}
     sync();
-    syncFrameTheme();
   };
   sync();
 })();
