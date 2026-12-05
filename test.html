@@ -119,6 +119,9 @@
   #sheetCard #status.bad{text-decoration:none}
   #sheetCard details{margin-top:12px}
   #sheetCard details summary{cursor:pointer;font-weight:600;font-size:14px}
+  #sheetCard input[type=time]{width:auto}
+  #sheetCard .chk input{width:auto}
+  #sheetCard .toast{height:auto}
 
   /* Request popup */
   #reqModal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}
@@ -165,28 +168,23 @@
     <div class="evs" id="evs"></div>
   </div>
 
-  <div class="card">
+  <!-- Merged card: time + log line(s) + buttons + preview table + settings -->
+  <div class="card" id="sheetCard">
     <div class="row" style="margin-bottom:10px">
       <div style="flex:0 0 auto"><label class="lbl" for="time">Time (blank = current time)</label><input type="time" id="time"></div>
       <button class="sec" id="now" style="flex:0 0 auto">Now</button>
       <label class="chk"><input type="checkbox" id="autoCopy" checked> Auto-copy on select</label>
     </div>
-    <label class="lbl">Log line</label>
-    <div class="out" id="out"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="act" id="copy">Copy</button>
-      <button class="sec" id="clear">Clear</button>
-      <button class="sec" id="gamesBtn" type="button">Mini G</button>
-      <div class="toast" id="toast"></div>
-    </div>
-  </div>
 
-  <!-- Log line to Google Sheet: lives right below the log box (no separate page) -->
-  <div class="card" id="sheetCard">
     <label class="sl" for="lines">Log line(s)</label>
     <textarea id="lines" placeholder="WREXTBACK2000077-Waver Tree Apartments-26 Maxwell Crescent, Saskatoon, SK-Resident exited the building @ 8:28pm"></textarea>
+
     <div class="bar">
-      <button id="open" class="act" type="button">Open Google Form</button>
+      <button id="open" class="act" type="button">Open Form</button>
+      <button class="sec" id="copy" type="button">Copy</button>
+      <button class="sec" id="clear" type="button">Clear</button>
+      <button class="sec" id="gamesBtn" type="button">Mini G</button>
+      <span class="toast" id="toast"></span>
       <span id="status"></span>
     </div>
 
@@ -420,10 +418,18 @@ function line(){
   const body = ev.replace(/ @$/,"");
   return (head ? head + "-" : "") + body + " @" + fmtTime($("time").value);
 }
+/* The generated log line goes straight into the single "Log line(s)" box.
+   It only replaces the box when the box is empty or still holds the last generated line,
+   so lines you typed or pasted yourself are never overwritten. */
+let lastGen = "";
 function update(fromClick){
   renderProp();
   const s = line();
-  $("out").textContent = s;
+  const ta = $("lines");
+  if(ta && (ta.value === "" || ta.value === lastGen) && ta.value !== s){
+    ta.value = s; lastGen = s;
+    ta.dispatchEvent(new Event("input", {bubbles:true}));
+  }
   if(fromClick && s && $("autoCopy").checked && ev && (tagString()||siteFilter)) doCopy();
 }
 async function copyText(s){
@@ -434,7 +440,7 @@ async function copyText(s){
   }
   $("toast").textContent = "Copied ✓"; setTimeout(()=>$("toast").textContent="",1500);
 }
-/* Auto-paste: the last copied line is also placed in the "Log line(s)" box of the Google Sheet section below (replaces the previous line) */
+/* The last copied line is also placed in the "Log line(s)" box (replaces the previous line) */
 let lastSheetLine = "";
 function pushToSheet(){
   const ta = $("lines");
@@ -447,6 +453,7 @@ async function doCopy(){
   await copyText(s);
   history.unshift(s); history = [...new Set(history)].slice(0,10); renderHist();
   lastSheetLine = s;
+  lastGen = s;
   pushToSheet();
 }
 function renderHist(){
@@ -469,7 +476,12 @@ $("cam").addEventListener("paste", ()=>setTimeout(()=>{ syncPasted(); update(tru
 $("time").addEventListener("input", ()=>update(false));
 $("now").onclick = () => { const d=new Date(); $("time").value = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); update(false); };
 $("copy").onclick = doCopy;
-$("clear").onclick = () => { $("cam").value=""; $("time").value=""; timeFromPaste=false; timeFmt="12"; ev=""; renderEvs(); update(false); };
+$("clear").onclick = () => {
+  $("cam").value=""; $("time").value=""; timeFromPaste=false; timeFmt="12"; ev="";
+  const ta=$("lines"); ta.value=""; lastGen="";
+  ta.dispatchEvent(new Event("input",{bubbles:true}));
+  renderEvs(); update(false);
+};
 renderTabs(); renderEvs(); update(false);
 </script>
 <script>
